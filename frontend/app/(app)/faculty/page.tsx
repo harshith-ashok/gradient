@@ -37,23 +37,25 @@ export default async function FacultyHome() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {courses.map((c) => (
-            <Card key={c.id} className="gap-0 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{c.code}</p>
-                  <h2 className="mt-1 text-xl font-semibold">{c.title}</h2>
+            <article key={c.id}>
+              <Card className="h-full gap-0 p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{c.code}</p>
+                    <h2 className="mt-1 text-xl font-semibold">{c.title}</h2>
+                  </div>
+                  <Badge variant={c.status === "published" ? "success" : "warning"}>
+                    {c.status === "published" ? "Published" : "Draft"}
+                  </Badge>
                 </div>
-                <Badge variant={c.status === "published" ? "success" : "warning"}>
-                  {c.status === "published" ? "Published" : "Draft"}
-                </Badge>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {c.topic_count} topics · {c.subtopic_count} sub-topics · {c.enrolled} enrolled · pass mark {c.threshold}%
-              </p>
-              <div className="mt-4">
-                <Link href={`/faculty/courses/${c.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Review and edit →</Link>
-              </div>
-            </Card>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {c.topic_count} topics · {c.subtopic_count} sub-topics · {c.enrolled} enrolled · pass mark {c.threshold}%
+                </p>
+                <div className="mt-4">
+                  <Link href={`/faculty/courses/${c.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Review and edit →</Link>
+                </div>
+              </Card>
+            </article>
           ))}
         </div>
       )}
