@@ -62,8 +62,13 @@ class QuestionDraft(BaseModel):
     explanation: str = Field(min_length=10, max_length=600)
 
 
+class LeveledQuestion(QuestionDraft):
+    level: Level
+
+
 class QuestionSet(BaseModel):
-    questions: list[QuestionDraft] = Field(min_length=3, max_length=8)
+    """Questions for every requested level in one call (set `level` on each)."""
+    questions: list[LeveledQuestion] = Field(min_length=3, max_length=20)
 
 
 class PickedAnswer(BaseModel):

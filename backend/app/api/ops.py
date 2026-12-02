@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.deps import require_role
 from app.models import User
+from app.schemas.ai import AIConfigIn, AIConfigOut, AIHealth, ModelList, ModelListIn
 from app.schemas.auth import Message
 from app.schemas.ops import (
     AccessOut,
@@ -22,6 +23,7 @@ from app.schemas.ops import (
     UserList,
     UserUpdate,
 )
+from app.services import ai_config
 from app.services import ops as svc
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -115,3 +117,44 @@ def update_issue(issue_id: str, body: IssueUpdate, db: Session = Depends(get_db)
 @router.get("/system", response_model=SystemOut)
 def system(db: Session = Depends(get_db), _: User = Depends(admin)):
     return svc.system(db)
+
+
+# ---------------------------------------------------------------- AI provider and models
+
+
+def _ai_fail(e: ai_config.AIConfigError) -> HTTPException:
+    return HTTPException(e.status_code, e.message)
+
+
+@router.get("/ai", response_model=AIConfigOut)
+def get_ai(db: Session = Depends(get_db), _: User = Depends(admin)):
+    """The provider and models in use. API keys are never returned, only whether one is set."""
+    return ai_config.view(db)
+
+
+@router.put("/ai", response_model=AIConfigOut, responses=ERRORS)
+def put_ai(body: AIConfigIn, db: Session = Depends(get_db), user: User = Depends(admin)):
+    """Switch provider or models. Applies to the next model call, including queued jobs."""
+    try:
+        return ai_config.update(db, user, **body.model_dump())
+    except ai_config.AIConfigError as e:
+        raise _ai_fail(e) from e
+
+
+@router.post("/ai/models", response_model=ModelList, responses={**ERRORS, 502: {"model": Message}})
+def ai_models(body: ModelListIn, db: Session = Depends(get_db), _: User = Depends(admin)):
+    """Models a provider offers, to fill the pickers. Works before the choice is saved."""
+    try:
+        return {"models": ai_config.list_models(db, body.provider, body.base_url, body.api_key)}
+    except ai_config.AIConfigError as e:
+        raise _ai_fail(e) from e
+
+
+@router.post("/ai/test", response_model=AIHealth, responses=ERRORS)
+def ai_test(body: AIConfigIn, db: Session = Depends(get_db), _: User = Depends(admin)):
+    """Check a candidate provider: reachable, key accepted, chosen models offered."""
+    try:
+        return ai_config.test(db, body.provider, body.base_url, body.api_key, body.text_model,
+                              body.vision_model, body.embed_model)
+    except ai_config.AIConfigError as e:
+        raise _ai_fail(e) from e

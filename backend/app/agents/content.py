@@ -12,6 +12,7 @@ wrong answer keys. Levels that end up with too few questions are retried, then r
 """
 
 import logging
+from collections.abc import Callable
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
@@ -32,7 +33,8 @@ from app.agents.vectorstore import VectorStore
 log = logging.getLogger(__name__)
 QUESTIONS_PER_LEVEL = 4
 MAX_PER_LEVEL = 5
-MAX_ROUNDS = 2
+MAX_ROUNDS = 2  # a second questions call only happens if a level came back short
+CONTEXT_CHARS = 4000  # syllabus excerpt sent with each call; smaller prompts cost less and run faster
 
 
 class ContentState(TypedDict, total=False):
@@ -60,13 +62,16 @@ class ContentState(TypedDict, total=False):
     warnings: list[str]
 
 
-def generate_content(llm: LLM, store: VectorStore, state: ContentState) -> ContentState:
+def generate_content(llm: LLM, store: VectorStore, state: ContentState,
+                     on_step: Callable[[str], None] | None = None) -> ContentState:
+    """`on_step(label)` is called before each model call, so a job can show where it is."""
     taken: set[str] = {norm(s) for s in state.get("existing_stems", [])}
     verify_on = state.get("verify", True)
+    step = on_step or (lambda _label: None)
 
     def retrieve_node(s: ContentState) -> ContentState:
         query = f"{s['topic']} {s['subtopic']} {' '.join(s['points'])}"
-        context = retrieve(llm, store, s["course_id"], s["syllabus_text"], query)[:8000]
+        context = retrieve(llm, store, s["course_id"], s["syllabus_text"], query, k=3)[:CONTEXT_CHARS]
         return {"context": context, "need": list(s["levels"]), "questions": {}, "pending": [], "rounds": 0,
                 "warnings": [], "material": None, "summaries": {}}
 
@@ -74,6 +79,7 @@ def generate_content(llm: LLM, store: VectorStore, state: ContentState) -> Conte
         if not s.get("want_material"):
             return {}
         problems: list[str] = []
+        step("flashcards")
         for _ in range(2):
             m = llm.structured(
                 prompts.SYSTEM,
@@ -91,6 +97,7 @@ def generate_content(llm: LLM, store: VectorStore, state: ContentState) -> Conte
         if not levels:
             return {}
         problems: list[str] = []
+        step("summaries")
         for _ in range(2):
             out = llm.structured(
                 prompts.SYSTEM,
@@ -105,18 +112,21 @@ def generate_content(llm: LLM, store: VectorStore, state: ContentState) -> Conte
         raise LLMError(f"Summaries for “{s['subtopic']}” failed checks: {'; '.join(problems)}")
 
     def questions_node(s: ContentState) -> ContentState:
-        """Write questions for each level still short. New ones wait in `pending` to be verified."""
-        pending: list[tuple[str, QuestionDraft]] = []
-        for level in s["need"]:
-            have = [q.text for qs in s["questions"].values() for q in qs]
-            known = have + [q.text for _, q in pending] + list(s.get("existing_stems", []))
-            qs = llm.structured(
-                prompts.SYSTEM,
-                prompts.questions_prompt(s["topic"], s["subtopic"], s["points"], s["context"], level,
-                                         QUESTIONS_PER_LEVEL, known, []),
-                QuestionSet, think="medium",
-            )
-            pending += [(level, q) for q in valid_questions(qs.questions, taken)]
+        """One call writes questions for every level still short. New ones wait in `pending`."""
+        if not s["need"]:
+            return {"pending": [], "rounds": s["rounds"] + 1}
+        step("questions")
+        have = [q.text for qs in s["questions"].values() for q in qs]
+        known = have + list(s.get("existing_stems", []))
+        qs = llm.structured(
+            prompts.SYSTEM,
+            prompts.questions_prompt(s["topic"], s["subtopic"], s["points"], s["context"], s["need"],
+                                     QUESTIONS_PER_LEVEL, known, []),
+            QuestionSet,
+        )
+        wanted = set(s["need"])
+        pending = [(q.level, QuestionDraft(**q.model_dump(exclude={"level"})))
+                   for q in valid_questions([q for q in qs.questions if q.level in wanted], taken)]
         return {"pending": pending, "rounds": s["rounds"] + 1}
 
     def verify_node(s: ContentState) -> ContentState:
@@ -129,10 +139,9 @@ def generate_content(llm: LLM, store: VectorStore, state: ContentState) -> Conte
                 f"Question {i}: {q.text}\n" + "\n".join(f"  {j}. {o}" for j, o in enumerate(q.options))
                 for i, (_, q) in enumerate(pending, 1)
             )
+            step("checking answers")
             try:
-                result = llm.structured(
-                    prompts.SYSTEM, prompts.verify_prompt(s["context"], numbered), BlindAnswers, think="medium"
-                )
+                result = llm.structured(prompts.SYSTEM, prompts.verify_prompt(s["context"], numbered), BlindAnswers)
                 picks = {a.question_number: a.chosen_index for a in result.answers}
                 bad = {i for i, (_, q) in enumerate(pending, 1) if i in picks and picks[i] != q.answer_index}
                 if bad:

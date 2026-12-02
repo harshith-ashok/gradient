@@ -55,6 +55,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai
+         * @description The provider and models in use. API keys are never returned, only whether one is set.
+         */
+        get: operations["get_ai_api_v1_admin_ai_get"];
+        /**
+         * Put Ai
+         * @description Switch provider or models. Applies to the next model call, including queued jobs.
+         */
+        put: operations["put_ai_api_v1_admin_ai_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Models
+         * @description Models a provider offers, to fill the pickers. Works before the choice is saved.
+         */
+        post: operations["ai_models_api_v1_admin_ai_models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Test
+         * @description Check a candidate provider: reachable, key accepted, chosen models offered.
+         */
+        post: operations["ai_test_api_v1_admin_ai_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues": {
         parameters: {
             query?: never;
@@ -943,6 +1007,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIConfigIn */
+        AIConfigIn: {
+            /**
+             * Api Key
+             * @description Omit to keep the saved key, empty string to remove it
+             */
+            api_key?: string | null;
+            /**
+             * Base Url
+             * @default
+             */
+            base_url: string;
+            /**
+             * Embed Model
+             * @default
+             */
+            embed_model: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ollama" | "openai_compatible" | "openai" | "anthropic" | "gemini";
+            /** Text Model */
+            text_model: string;
+            /**
+             * Vision Model
+             * @default
+             */
+            vision_model: string;
+        };
+        /** AIConfigOut */
+        AIConfigOut: {
+            /** Base Url */
+            base_url: string;
+            /**
+             * Configured
+             * @description False while the environment defaults are in use
+             */
+            configured: boolean;
+            /** Embed Model */
+            embed_model: string;
+            /** Keys */
+            keys: {
+                [key: string]: components["schemas"]["KeyStatus"];
+            };
+            /** Provider */
+            provider: string;
+            /** Providers */
+            providers: components["schemas"]["ProviderInfo"][];
+            /** Text Model */
+            text_model: string;
+            /** Vision Model */
+            vision_model: string;
+        };
         /** AIHealth */
         AIHealth: {
             embed_model?: components["schemas"]["ModelStatus"] | null;
@@ -1733,6 +1851,24 @@ export interface components {
             /** Job Id */
             job_id: string;
         };
+        /** KeyStatus */
+        KeyStatus: {
+            /**
+             * Hint
+             * @description Last four characters, so admins can tell keys apart
+             */
+            hint?: string | null;
+            /** Set */
+            set: boolean;
+            /** Source */
+            source?: ("saved" | "environment") | null;
+            /**
+             * Unreadable
+             * @description A saved key exists but cannot be decrypted (JWT_SECRET changed)
+             * @default false
+             */
+            unreadable: boolean;
+        };
         /** Kpis */
         Kpis: {
             /** Active Learners */
@@ -1868,6 +2004,29 @@ export interface components {
         Message: {
             /** Detail */
             detail: string;
+        };
+        /** ModelList */
+        ModelList: {
+            /** Models */
+            models: string[];
+        };
+        /** ModelListIn */
+        ModelListIn: {
+            /**
+             * Api Key
+             * @description Omit to use the saved key
+             */
+            api_key?: string | null;
+            /**
+             * Base Url
+             * @default
+             */
+            base_url: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ollama" | "openai_compatible" | "openai" | "anthropic" | "gemini";
         };
         /** ModelStatus */
         ModelStatus: {
@@ -2163,6 +2322,35 @@ export interface components {
         Progress: {
             /** Enrollments */
             enrollments: components["schemas"]["EnrollmentDetail"][];
+        };
+        /** ProviderInfo */
+        ProviderInfo: {
+            /** Embeddings */
+            embeddings: boolean;
+            /** Help */
+            help: string;
+            /**
+             * Hosted
+             * @description Content is sent to the provider's servers
+             */
+            hosted: boolean;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "ollama" | "openai_compatible" | "openai" | "anthropic" | "gemini";
+            /** Label */
+            label: string;
+            /** Needs Key */
+            needs_key: boolean;
+            /** Needs Url */
+            needs_url: boolean;
+            suggested: components["schemas"]["SuggestedModels"];
+            /**
+             * Url
+             * @description Fixed API URL for hosted providers; empty when the admin enters one
+             */
+            url: string;
         };
         /** QuestionEdit */
         QuestionEdit: {
@@ -2773,6 +2961,15 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** SuggestedModels */
+        SuggestedModels: {
+            /** Embed */
+            embed: string;
+            /** Text */
+            text: string;
+            /** Vision */
+            vision: string;
+        };
         /** SystemOut */
         SystemOut: {
             /** Avg Ms 24H */
@@ -3197,6 +3394,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_api_v1_admin_ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIConfigOut"];
+                };
+            };
+        };
+    };
+    put_ai_api_v1_admin_ai_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIConfigOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_models_api_v1_admin_ai_models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelListIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelList"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
+    ai_test_api_v1_admin_ai_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIHealth"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
                 };
             };
             /** @description Validation Error */

@@ -340,8 +340,11 @@ def system(db: Session) -> dict:
 
     jobs = dict(db.execute(select(Job.status, func.count()).group_by(Job.status)).all())
     failed = list(db.scalars(select(Job).where(Job.status == "failed").order_by(Job.created_at.desc()).limit(10)))
+    from app.services.ai_config import config_for  # it imports `audit` from here
+
+    ai = config_for(db)
     return {
-        "checks": checks, "environment": s.env, "llm_provider": s.llm_provider, "llm_model": s.llm_model,
+        "checks": checks, "environment": s.env, "llm_provider": ai.provider, "llm_model": ai.llm_model,
         "log_retention_days": s.log_retention_days,
         "jobs": {k: jobs.get(k, 0) for k in ("queued", "running", "succeeded", "failed")},
         "failed_jobs": [{"id": j.id, "type": j.type, "error": j.error, "created_at": j.created_at,

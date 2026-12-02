@@ -100,7 +100,7 @@ def handle_derive(db: Session, job: Job, llm: LLM | None = None, store: VectorSt
             skipped.append(t["title"])
             continue
         try:
-            ctx = retrieve(llm, store, course.id, up.extracted_text or "", f"{t['title']} {t['summary']}")
+            ctx = retrieve(llm, store, course.id, up.extracted_text or "", f"{t['title']} {t['summary']}", k=3)
             subs = derive_subtopics(llm, t["title"], t["summary"], ctx or NO_CONTEXT)
         except LLMError as e:
             errors.append({"topic": t["title"], "error": str(e)})
@@ -165,13 +165,16 @@ def handle_generate(db: Session, job: Job, llm: LLM | None = None, store: Vector
             skipped += 1  # already generated (or hand-written): never regenerate silently
             continue
         try:
+            def on_step(label: str, i=i, sub=sub) -> None:
+                set_progress(db, job, f"Writing “{sub.title}”: {label}", i - 1, len(targets))
+
             out = generate_content(llm, store, {
                 "course_id": course.id, "syllabus_text": text, "topic": topic.title, "subtopic": sub.title,
                 "description": sub.description, "points": sub.key_points or [], "levels": need,
                 "flashcard_levels": card_need or levels, "want_material": want_material,
                 "summary_levels": summary_need, "verify": get_settings().verify_questions,
                 "existing_stems": [] if force else [q.text for q in sub.questions],
-            })
+            }, on_step)
             _apply(sub, out, force, set(card_need))
             db.commit()
             generated += 1

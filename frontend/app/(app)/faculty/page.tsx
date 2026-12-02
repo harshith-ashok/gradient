@@ -37,7 +37,7 @@ export default async function FacultyHome() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {courses.map((c) => (
-            <Card key={c.id} className="gap-0 p-6">
+            <Card as="article" key={c.id} className="gap-0 p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{c.code}</p>

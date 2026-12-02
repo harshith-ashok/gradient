@@ -1,6 +1,118 @@
 {
   "components": {
     "schemas": {
+      "AIConfigIn": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit to keep the saved key, empty string to remove it",
+            "title": "Api Key"
+          },
+          "base_url": {
+            "default": "",
+            "title": "Base Url",
+            "type": "string"
+          },
+          "embed_model": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Embed Model",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "ollama",
+              "openai_compatible",
+              "openai",
+              "anthropic",
+              "gemini"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "text_model": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text Model",
+            "type": "string"
+          },
+          "vision_model": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Vision Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "text_model"
+        ],
+        "title": "AIConfigIn",
+        "type": "object"
+      },
+      "AIConfigOut": {
+        "properties": {
+          "base_url": {
+            "title": "Base Url",
+            "type": "string"
+          },
+          "configured": {
+            "description": "False while the environment defaults are in use",
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "embed_model": {
+            "title": "Embed Model",
+            "type": "string"
+          },
+          "keys": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/KeyStatus"
+            },
+            "title": "Keys",
+            "type": "object"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderInfo"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "text_model": {
+            "title": "Text Model",
+            "type": "string"
+          },
+          "vision_model": {
+            "title": "Vision Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "base_url",
+          "text_model",
+          "vision_model",
+          "embed_model",
+          "configured",
+          "keys",
+          "providers"
+        ],
+        "title": "AIConfigOut",
+        "type": "object"
+      },
       "AIHealth": {
         "properties": {
           "embed_model": {
@@ -2148,6 +2260,52 @@
         "title": "JobQueued",
         "type": "object"
       },
+      "KeyStatus": {
+        "properties": {
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last four characters, so admins can tell keys apart",
+            "title": "Hint"
+          },
+          "set": {
+            "title": "Set",
+            "type": "boolean"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "saved",
+                  "environment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "unreadable": {
+            "default": false,
+            "description": "A saved key exists but cannot be decrypted (JWT_SECRET changed)",
+            "title": "Unreadable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "set"
+        ],
+        "title": "KeyStatus",
+        "type": "object"
+      },
       "Kpis": {
         "properties": {
           "active_learners": {
@@ -2541,6 +2699,60 @@
           "detail"
         ],
         "title": "Message",
+        "type": "object"
+      },
+      "ModelList": {
+        "properties": {
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "title": "ModelList",
+        "type": "object"
+      },
+      "ModelListIn": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit to use the saved key",
+            "title": "Api Key"
+          },
+          "base_url": {
+            "default": "",
+            "title": "Base Url",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "ollama",
+              "openai_compatible",
+              "openai",
+              "anthropic",
+              "gemini"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "title": "ModelListIn",
         "type": "object"
       },
       "ModelStatus": {
@@ -3317,6 +3529,67 @@
           "enrollments"
         ],
         "title": "Progress",
+        "type": "object"
+      },
+      "ProviderInfo": {
+        "properties": {
+          "embeddings": {
+            "title": "Embeddings",
+            "type": "boolean"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "hosted": {
+            "description": "Content is sent to the provider's servers",
+            "title": "Hosted",
+            "type": "boolean"
+          },
+          "id": {
+            "enum": [
+              "ollama",
+              "openai_compatible",
+              "openai",
+              "anthropic",
+              "gemini"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "needs_key": {
+            "title": "Needs Key",
+            "type": "boolean"
+          },
+          "needs_url": {
+            "title": "Needs Url",
+            "type": "boolean"
+          },
+          "suggested": {
+            "$ref": "#/components/schemas/SuggestedModels"
+          },
+          "url": {
+            "description": "Fixed API URL for hosted providers; empty when the admin enters one",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "hosted",
+          "url",
+          "needs_url",
+          "needs_key",
+          "embeddings",
+          "help",
+          "suggested"
+        ],
+        "title": "ProviderInfo",
         "type": "object"
       },
       "QuestionEdit": {
@@ -4950,6 +5223,29 @@
         "title": "SubtopicResult",
         "type": "object"
       },
+      "SuggestedModels": {
+        "properties": {
+          "embed": {
+            "title": "Embed",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "vision": {
+            "title": "Vision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "vision",
+          "embed"
+        ],
+        "title": "SuggestedModels",
+        "type": "object"
+      },
       "SystemOut": {
         "properties": {
           "avg_ms_24h": {
@@ -6048,6 +6344,222 @@
           }
         },
         "summary": "Access",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ai": {
+      "get": {
+        "description": "The provider and models in use. API keys are never returned, only whether one is set.",
+        "operationId": "get_ai_api_v1_admin_ai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "description": "Switch provider or models. Applies to the next model call, including queued jobs.",
+        "operationId": "put_ai_api_v1_admin_ai_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Ai",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/models": {
+      "post": {
+        "description": "Models a provider offers, to fill the pickers. Works before the choice is saved.",
+        "operationId": "ai_models_api_v1_admin_ai_models_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelListIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "summary": "Ai Models",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/test": {
+      "post": {
+        "description": "Check a candidate provider: reachable, key accepted, chosen models offered.",
+        "operationId": "ai_test_api_v1_admin_ai_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ai Test",
         "tags": [
           "admin"
         ]

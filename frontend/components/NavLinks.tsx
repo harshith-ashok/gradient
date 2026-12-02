@@ -23,6 +23,7 @@ const NAV: Record<Role, { to: string; label: string; exact?: boolean }[]> = {
     { to: "/admin/logs", label: "Logs" },
     { to: "/admin/issues", label: "Issues" },
     { to: "/admin/system", label: "System" },
+    { to: "/admin/ai", label: "AI model" },
     { to: "/admin/settings", label: "Pass mark" },
   ],
 };

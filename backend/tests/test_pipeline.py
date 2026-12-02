@@ -565,7 +565,9 @@ def test_progress_is_reported_while_generating(rao, db):
         jobs.set_progress = orig
         pipeline_ref.set_progress = orig
     totals = {t for _, _, t in seen if t}
-    assert totals == {6} and [d for _, d, _ in seen if d is not None][:3] == [0, 1, 2]
+    done = [d for _, d, _ in seen if d is not None]
+    assert totals == {6} and sorted(set(done))[:3] == [0, 1, 2] and done == sorted(done)
+    assert any(step.endswith(": questions") for step, _, _ in seen)  # steps within a sub-topic show too
     assert job(rao, jid)["progress"]["step"] == "Done"
 
 
