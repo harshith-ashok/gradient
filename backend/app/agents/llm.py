@@ -147,7 +147,7 @@ class OllamaLLM(LLM):
 
     def health(self) -> dict:
         try:
-            names = {m["name"] for m in self.http.get("/api/tags", timeout=10).json()["models"]}
+            names = {m["name"] for m in self.http.get("/api/tags", timeout=3).json()["models"]}
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "error": str(e)[:200]}
 

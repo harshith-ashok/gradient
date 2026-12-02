@@ -161,6 +161,17 @@ def test_health_when_server_is_down():
     assert ollama(handler).health()["ok"] is False
 
 
+def test_health_gives_up_quickly():
+    seen = {}
+
+    def handler(request):
+        seen.update(request.extensions["timeout"])
+        raise httpx.ConnectTimeout("no route")
+
+    assert ollama(handler).health()["ok"] is False
+    assert seen and all(t is not None and t <= 3 for t in seen.values()), seen
+
+
 def test_cloud_models_are_refused(monkeypatch):
     """A '-cloud' model would send syllabus text to a third party."""
     monkeypatch.setenv("LLM_MODEL", "gpt-oss:120b-cloud")
