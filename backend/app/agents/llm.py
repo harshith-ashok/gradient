@@ -182,7 +182,7 @@ class OllamaLLM(LLM):
         return r.json()["embeddings"]
 
     def list_models(self) -> list[str]:
-        return sorted(m["name"] for m in self.http.get("/api/tags", timeout=10).json()["models"])
+        return sorted(m["name"] for m in self.http.get("/api/tags", timeout=3).json()["models"])
 
     def health(self) -> dict:
         try:
