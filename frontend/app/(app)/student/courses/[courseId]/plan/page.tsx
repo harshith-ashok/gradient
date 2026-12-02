@@ -66,7 +66,7 @@ export default async function PlanPage({ params }: PageProps<"/student/courses/[
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           {days.map((d) => (
-            <Card key={d.day} style={d.today ? { borderColor: "var(--primary)" } : undefined} className="gap-0 py-0">
+            <Card as="article" key={d.day} style={d.today ? { borderColor: "var(--primary)" } : undefined} className="gap-0 py-0">
               <div className="flex items-center justify-between gap-4 border-b px-6 py-4 !py-3">
                 <div className="flex items-center gap-3">
                   <span className=" text-lg font-semibold">Day {d.day + 1}</span>

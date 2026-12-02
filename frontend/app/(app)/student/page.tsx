@@ -84,7 +84,7 @@ export default async function StudentDashboard() {
             <h2 className="mb-4 text-2xl font-semibold">My courses</h2>
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {data.enrollments.map((e) => (
-                <Card key={e.course_id} style={{ borderTop: `4px solid ${e.accent ?? "var(--primary)"}` }} className="gap-0 py-0 flex flex-col justify-between p-6">
+                <Card as="article" key={e.course_id} style={{ borderTop: `4px solid ${e.accent ?? "var(--primary)"}` }} className="gap-0 py-0 flex flex-col justify-between p-6">
                   <div>
                     <div className="flex items-start gap-3">
                       <div className="flex-1">

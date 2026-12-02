@@ -59,7 +59,10 @@ class DefaultResponder:
 
     def _QuestionSet(self, user: str):
         sub = re.search(r"Sub-topic: (.*)", user).group(1)
-        level = re.search(r"at the (\w+) level", user).group(1).lower()
+        levels = re.findall(r"^- (beginner|intermediate|advanced|expert):", user, re.M)
+        return {"questions": [q for lvl in levels for q in self._questions_for(sub, lvl)]}
+
+    def _questions_for(self, sub: str, level: str) -> list[dict]:
         out = []
         for i in range(4):
             self.counter += 1
@@ -68,9 +71,9 @@ class DefaultResponder:
             options = [f"Wrong option {self.counter}-{j}" for j in range(4)]
             options[correct] = f"Right option {self.counter}"
             self.keys[stem] = correct
-            out.append({"text": stem, "options": options, "answer_index": correct,
+            out.append({"level": level, "text": stem, "options": options, "answer_index": correct,
                         "explanation": f"Because option {correct} is the correct statement."})
-        return {"questions": out}
+        return out
 
     def _PlanProposal(self, user: str):
         rows = re.findall(r"^- (\S+) \| .*?\| pretest (\d+)% \| mastery (\d+)%", user, re.M)
