@@ -65,7 +65,7 @@ export function UploadForm() {
           <Textarea name="text" required rows={10} placeholder="Paste the syllabus here" />
         </label>
       )}
-      <Button disabled={busy}>{busy ? "Uploading…" : "Upload and analyse"}</Button>
+      <Button type="submit" disabled={busy}>{busy ? "Uploading…" : "Upload and analyse"}</Button>
     </form>
   );
 }

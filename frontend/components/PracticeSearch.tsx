@@ -34,7 +34,7 @@ export function PracticeSearch({ courses }: { courses: Course[] }) {
       {!groups.length && <Card className="gap-0 py-0 empty">No sub-topic matches “{query}”.</Card>}
       <div className="space-y-5">
         {groups.map((c) => (
-          <Card key={c.course_id} className="gap-0 py-0">
+          <Card as="section" key={c.course_id} className="gap-0 py-0">
             <div className="flex items-center justify-between gap-4 border-b px-6 py-4"><h3 className="text-lg font-semibold">{c.code} · {c.title}</h3><span className="text-xs text-muted-foreground">{c.subtopics.length} sub-topics</span></div>
             <ul>
               {c.subtopics.map((s) => (

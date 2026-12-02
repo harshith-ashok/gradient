@@ -64,10 +64,19 @@ GET  /jobs/{id}                    poll status and progress
   Failures are stored on the job with a safe message.
 - **Untrusted input:** syllabus text is fenced as data in every prompt, and outputs are schema-checked.
 
-Configuration (env): `OLLAMA_URL`, `LLM_MODEL` (default `gpt-oss:20b`), `VISION_MODEL`
-(`gemma4:e4b`), `EMBED_MODEL` (`nomic-embed-text`), `CHROMA_URL`, `UPLOAD_DIR`. Models ending in
-`-cloud` are refused at startup so syllabus text stays on your own server.
-`make ai-check` shows which models are installed.
+**Provider and models** are chosen by an admin on **Management → AI model** (`/admin/ai`): Ollama,
+any OpenAI-compatible server you host (vLLM, LM Studio, llama.cpp), or the hosted APIs of OpenAI,
+Anthropic (Claude) and Google Gemini. A change applies to the next model call, queued jobs included.
+Hosted providers receive syllabus text and generated course material; the page says so before one is
+saved. API keys entered there are encrypted at rest with a key derived from `JWT_SECRET` (changing it
+makes saved keys unreadable, and the page asks for them again) and are never returned to the browser.
+Anthropic has no embedding model, so it uses keyword retrieval.
+
+Until an admin saves a choice, the environment defaults apply: `LLM_PROVIDER` (`ollama`),
+`OLLAMA_URL`, `LLM_MODEL` (default `gpt-oss:20b`), `VISION_MODEL` (`gemma4:e4b`), `EMBED_MODEL`
+(`nomic-embed-text`). `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` are used when no key
+is saved on the page. `LLM_PROVIDER=fake` (tests/CI) always wins over the saved choice. Also
+`CHROMA_URL`, `UPLOAD_DIR`. `make ai-check` shows which models are installed.
 
 **Embedding model:** retrieval into ChromaDB needs one (`ollama pull nomic-embed-text`). Without it
 everything still works, using keyword retrieval over the syllabus instead.
