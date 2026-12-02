@@ -14,6 +14,7 @@ blocks the API and a crash loses nothing: unfinished submissions are failed, not
 import io
 import json
 import logging
+import os
 import subprocess
 import sys
 import tarfile
@@ -55,10 +56,16 @@ def _parse(text: str) -> dict | None:
     return None
 
 
+def _posix() -> bool:
+    return os.name == "posix"
+
+
 class LocalBackend:
     def __init__(self) -> None:
         if get_settings().env != "dev":
             raise JudgeUnavailable("The local judge runs code without isolation and is only allowed in dev.")
+        if not _posix():
+            raise JudgeUnavailable("The local judge needs a POSIX system (Linux or macOS); use the docker backend.")
 
     def run(self, payload: dict, timeout: float) -> dict:
         with tempfile.TemporaryDirectory() as tmp:
