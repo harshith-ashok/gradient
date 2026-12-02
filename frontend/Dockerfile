@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN mkdir -p public
 # BACKEND_INTERNAL_URL is read at build time for rewrites; compose overrides it at runtime for proxy.ts
 ARG BACKEND_INTERNAL_URL=http://backend:8000
 ENV BACKEND_INTERNAL_URL=$BACKEND_INTERNAL_URL
