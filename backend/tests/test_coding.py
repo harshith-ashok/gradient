@@ -1,5 +1,6 @@
 """Coding challenges: authoring, submitting, judging (local backend), and access rules."""
 
+import os
 import shutil
 
 import pytest
@@ -12,6 +13,8 @@ from app.services.courses import CourseError
 FACULTY = ("ananya.rao@gradient.edu", "faculty123", "staff")
 STUDENT = ("fatima.khan@gradient.edu", "student123", "student")
 HAS_GCC = shutil.which("gcc") is not None
+POSIX = os.name == "posix"
+needs_runner = pytest.mark.skipif(not POSIX, reason="the sandbox runner needs a POSIX system")
 
 DOUBLE = "n = int(input())\nprint(n * 2)\n"
 TESTS = [
@@ -21,9 +24,14 @@ TESTS = [
 ]
 
 
+class NoRunner:
+    def run(self, payload, timeout):
+        return {"status": "crashed"}
+
+
 @pytest.fixture(autouse=True)
 def local_judge():
-    judge.set_backend(judge.LocalBackend())
+    judge.set_backend(judge.LocalBackend() if POSIX else NoRunner())
     yield
     judge.set_backend(None)
 
@@ -119,6 +127,7 @@ def test_unpublished_courses_hide_their_problems(fac, stu, db, problem):
 
 
 # ---------------------------------------------------------------- judging
+@needs_runner
 def test_run_checks_only_samples_and_submit_checks_everything(stu, db, problem):
     r = run_code(stu, db, problem["id"], DOUBLE)
     assert r["state"] == "done" and r["verdict"] == "accepted" and (r["passed"], r["total"]) == (1, 1)
@@ -128,6 +137,7 @@ def test_run_checks_only_samples_and_submit_checks_everything(stu, db, problem):
     assert brief["solved"] is True and brief["attempts"] == 1  # only graded submits count
 
 
+@needs_runner
 def test_wrong_answer_keeps_hidden_data_hidden(stu, db, problem):
     cheat = "n = int(input())\nprint(6 if n == 3 else 0)\n"  # right on the sample, wrong elsewhere
     s = run_code(stu, db, problem["id"], cheat, mode="submit")
@@ -141,11 +151,13 @@ def test_wrong_answer_keeps_hidden_data_hidden(stu, db, problem):
     assert "20\\n" not in str(s["results"]) and "14\\n" not in str(s["results"])
 
 
+@needs_runner
 def test_runtime_error_and_traceback(stu, db, problem):
     s = run_code(stu, db, problem["id"], "raise ValueError('boom')\n")
     assert s["verdict"] == "runtime_error" and "ValueError" in s["results"][0]["stderr"]
 
 
+@needs_runner
 def test_infinite_loop_is_stopped(stu, db, problem, fac):
     fac.put(f"/api/v1/faculty/problems/{problem['id']}", json=body(time_limit_ms=300))
     s = run_code(stu, db, problem["id"], "while True:\n    pass\n", mode="submit")
@@ -153,6 +165,7 @@ def test_infinite_loop_is_stopped(stu, db, problem, fac):
     assert [t["verdict"] for t in s["results"]] == ["time_limit", "skipped", "skipped"]  # no point waiting 3 times
 
 
+@needs_runner
 def test_output_flood_is_cut_off(stu, db, problem):
     s = run_code(stu, db, problem["id"], "while True:\n    print('x' * 1000)\n", mode="run")
     assert s["verdict"] in ("output_limit", "runtime_error", "time_limit")
@@ -160,6 +173,7 @@ def test_output_flood_is_cut_off(stu, db, problem):
 
 
 @pytest.mark.skipif(not HAS_GCC, reason="no C compiler on this machine")
+@needs_runner
 def test_c_compiles_runs_and_reports_compile_errors(stu, db, problem):
     ok = '#include <stdio.h>\nint main(void){int n; scanf("%d", &n); printf("%d\\n", n * 2); return 0;}\n'
     assert run_code(stu, db, problem["id"], ok, "c", "submit")["verdict"] == "accepted"
@@ -212,6 +226,7 @@ def test_code_size_and_language_limits(stu, problem, monkeypatch):
     assert stu.post(url, json={"language": "python", "code": "x" * 11}).status_code == 413
 
 
+@needs_runner
 def test_faculty_test_run_shows_everything(fac, db, problem):
     r = fac.post(f"/api/v1/faculty/problems/{problem['id']}/test-run", json={"language": "python", "code": DOUBLE})
     assert r.status_code == 202
@@ -245,6 +260,12 @@ def test_local_judge_refuses_to_run_outside_dev(monkeypatch):
 
     monkeypatch.setattr(get_settings(), "env", "prod")
     with pytest.raises(judge.JudgeUnavailable):
+        judge.LocalBackend()
+
+
+def test_local_judge_refuses_without_posix(monkeypatch):
+    monkeypatch.setattr(judge, "_posix", lambda: False)
+    with pytest.raises(judge.JudgeUnavailable, match="POSIX"):
         judge.LocalBackend()
 
 
