@@ -1,0 +1,1291 @@
+Python Programming
+A Simple Beginner's Guide
+For college students
+•  Short lessons, one topic per page
+•  Runnable examples with their output
+•  Practice tasks and a mini project
+
+Contents
+What is Python?
+3
+Installing Python
+4
+Your First Program
+5
+Variables
+6
+Data Types
+7
+Operators
+8
+Input and Output
+9
+Strings
+10
+Making Decisions: if
+11
+Loops
+12
+Functions
+13
+Lists
+14
+Tuples and Sets
+15
+Dictionaries
+16
+Comprehensions and Slicing
+17
+Working with Files
+18
+JSON and Dates
+19
+Handling Errors
+20
+Modules and Packages
+21
+pip and Virtual Environments
+22
+Classes and Objects
+23
+Special Methods
+24
+Inheritance
+25
+Functions in More Depth
+26
+Iterators and Generators
+27
+Testing Your Code
+28
+Mini Project: Grade Tracker
+29
+Common Errors and Next Steps
+30
+Python Programming: A Beginner's Guide
+2
+
+What is Python?
+Python is a popular, beginner-friendly programming language created by Guido van Rossum
+and first released in 1991. Its code reads almost like plain English, so you can focus on
+solving problems instead of fighting syntax.
+Why learn it?
+  Easy to read: short, clean code with no curly braces or semicolons.
+ Versatile: websites, automation, data science, AI, games and more.
+ Huge ecosystem: hundreds of thousands of free libraries.
+ Interpreted: run code line by line and see results immediately.
+ Great community: answers to almost every question already exist.
+Where is Python used?
+ Area
+Examples
+Data science
+Pandas, NumPy, Jupyter notebooks
+Machine learning
+PyTorch, scikit-learn
+Web development
+Django, Flask, FastAPI
+Automation
+Renaming files, scraping websites
+Education
+The first language in many colleges
+How to use this guide
+Read one page at a time and type every example yourself. Change something and run it
+again. Most pages end with a short task. No programming experience is needed.
+Try it: Write down one boring task you would like to automate with Python.
+Python Programming: A Beginner's Guide
+3
+
+Installing Python
+Download the latest Python 3 from https://python.org/downloads. Python 3 is the current
+version; Python 2 is obsolete.
+Windows
+Run the installer and tick 'Add python.exe to PATH' on the first screen, then click Install
+Now.
+macOS and Linux
+Many systems already include Python 3. Check in a terminal:
+python3 --version
+On macOS you can install it from python.org or with Homebrew (brew install python). On
+Ubuntu or Debian use sudo apt install python3.
+Check the installation
+ python --version      # on macOS/Linux you may need: python3 --version
+If a version number such as 3.13.x appears, you are ready.
+Choosing an editor
+ Tool
+Good for
+VS Code + Python extension
+General coding, free
+PyCharm Community
+Larger projects
+IDLE
+Comes with Python, very simple
+Jupyter / Google Colab
+Notes, data work, no install
+To try Python with no installation, use https://colab.research.google.com.
+Try it: Install Python and note down your version number.
+Python Programming: A Beginner's Guide
+4
+
+Your First Program
+Create a file named hello.py and type:
+print("Hello, world!")
+Run it from the terminal:
+python hello.py
+OUTPUT
+Hello, world!
+The interactive shell
+Typing python alone opens the REPL, where each line runs immediately. It is perfect for
+experiments. Type exit() to leave.
+>>> 2 + 3
+5
+>>> print("Hi")
+Hi
+Printing several things
+ name = "Asha"
+year = 2
+print("Hi,", name)
+print("You are in year", year)
+print("Next year:", year + 1)
+OUTPUT
+Hi, Asha
+You are in year 2
+Next year: 3
+Comments
+Everything after # on a line is ignored. Use comments to explain why your code does
+something.
+# this line is a comment
+print('visible')   # so is this part
+OUTPUT
+visible
+Try it: Print your name, college and favourite subject on three separate lines.
+Python Programming: A Beginner's Guide
+5
+
+Variables
+A variable is a name that points to a value. Create one with =. You do not declare a type;
+Python works it out.
+age = 20
+height = 1.72
+name = "Ravi"
+is_student = True
+print(name, age, height, is_student)
+OUTPUT
+Ravi 20 1.72 True
+Changing values
+ score = 10
+score = score + 5
+score += 1          # shorthand for score = score + 1
+print(score)
+OUTPUT
+16
+Naming rules
+  Use letters, digits and underscores; never start with a digit.
+ Names are case-sensitive: Age and age are different.
+ Convention: lowercase with underscores, e.g. total_marks.
+ Do not use keywords such as if, for or class.
+Several at once
+ a, b = 3, 4
+a, b = b, a          # swap
+print(a, b)
+x = y = 0            # same value for both
+OUTPUT
+4 3
+Python has no true constants. By convention, a name in capitals such as MAX_MARKS =
+100 means 'do not change me'.
+Try it: Create a variable balance = 500, subtract 120, add 50, and print it.
+Python Programming: A Beginner's Guide
+6
+
+Data Types
+Every value has a type. Use type() to see it.
+Type
+Examples
+Notes
+int
+7, -3, 1000000
+Whole numbers, any size
+float
+3.14, -0.5
+Decimal numbers
+str
+'hi', "hello"
+Text
+bool
+True, False
+Logical values
+NoneType
+None
+Means 'no value'
+list
+[1, 2, 3]
+Ordered, changeable
+dict
+{'a': 1}
+Key-value pairs
+print(type(42))
+print(type(3.14))
+print(type("hi"))
+print(type(True))
+print(type(None))
+OUTPUT
+<class 'int'>
+<class 'float'>
+<class 'str'>
+<class 'bool'>
+<class 'NoneType'>
+Converting types
+ print(int("25") + 5)      # text to int
+print(float("2.5") * 2)   # text to float
+print(str(100) + " marks")
+print(int(9.99))          # cuts off decimals
+print(bool(0), bool("hi"))
+OUTPUT
+30
+5.0
+100 marks
+9
+False True
+Python treats 0, empty text, empty lists and None as False; almost everything else is True.
+Try it: Store your age, height and initial in variables and print the type of each.
+Python Programming: A Beginner's Guide
+7
+
+Operators
+Kind
+Operators
+Arithmetic
++ - * / // % **
+Comparison
+== != < > <= >=
+Logical
+and or not
+Membership
+in not in
+Assignment
+= += -= *= /=
+print(17 / 5)      # true division
+print(17 // 5)     # floor division
+print(17 % 5)      # remainder
+print(2 ** 10)     # power
+print(5 > 3 and 2 == 1)
+print("a" in "banana")
+OUTPUT
+3.4
+3
+2
+1024
+False
+True
+Order of operations
+Python follows the usual maths order: brackets, powers, multiply/divide, then add/subtract. Use brackets when
+unsure.
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+OUTPUT
+14
+20
+Chained comparisons
+Unlike many languages, Python lets you write a range check naturally:
+marks = 72
+print(50 <= marks < 90)
+OUTPUT
+True
+Beware of floats
+ print(0.1 + 0.2)
+OUTPUT
+0.30000000000000004
+Computers store decimals approximately. Use round(x, 2) when displaying results.
+Try it: Convert a temperature from Celsius to Fahrenheit using F = C * 9 / 5 + 32.
+Python Programming: A Beginner's Guide
+8
+
+Input and Output
+input() reads a line of text from the keyboard. It always returns a string, so convert it when
+you need a number.
+name = input("Your name: ")
+age = int(input("Your age: "))
+print("Hello", name)
+print("In 5 years you will be", age + 5)
+f-strings
+Put f before a string to insert values inside curly braces. This is the cleanest way to format
+text.
+name = "Asha"
+gpa = 8.4567
+print(f"{name} scored {gpa:.2f}")
+print(f"Next year: {20 + 1}")
+print(f"{'Name':<8}|{'Marks':>6}")
+print(f"{name:<8}|{92:>6}")
+OUTPUT
+Asha scored 8.46
+Next year: 21
+Name    | Marks
+Asha    |    92
+Useful formatting codes
+ Code
+Meaning
+Example
+:.2f
+2 decimal places
+3.14
+:,
+Thousands separator
+1,000,000
+:<8
+Left-align, width 8
+'Asha '
+:>8
+Right-align, width 8
+' Asha'
+:05d
+Zero-pad to width 5
+00042
+print options
+ print("a", "b", "c", sep="-")
+print("no newline", end=" ")
+print("same line")
+OUTPUT
+a-b-c
+no newline same line
+Try it: Ask for two numbers and print their sum, difference and product in a neat sentence.
+Python Programming: A Beginner's Guide
+9
+
+Strings
+Strings are sequences of characters in single or double quotes. They are immutable: you cannot change them
+in place, only create new ones.
+s = "Python"
+print(s[0], s[-1])      # first and last
+print(s[1:4])           # slice
+print(len(s))
+print(s + " rocks")
+print("ab" * 3)
+OUTPUT
+P n
+yth
+6
+Python rocks
+ababab
+Useful methods
+ t = "  Learn Python Today  "
+print(t.strip())
+print(t.upper())
+print(t.strip().split())
+print(t.replace("Today", "Now").strip())
+print("Python" in t)
+print(t.strip().startswith("Learn"))
+print(", ".join(["a", "b", "c"]))
+OUTPUT
+Learn Python Today
+  LEARN PYTHON TODAY
+['Learn', 'Python', 'Today']
+Learn Python Now
+True
+True
+a, b, c
+Multi-line strings
+ poem = """Line one
+Line two"""
+print(poem)
+OUTPUT
+Line one
+Line two
+Looping over text
+ for ch in "abc":
+    print(ch)
+OUTPUT
+a
+b
+c
+Try it: Count the vowels in a sentence typed by the user.
+Python Programming: A Beginner's Guide
+10
+
+Making Decisions: if
+Python uses indentation (4 spaces) to show which lines belong to a block. A colon starts the block.
+marks = 72
+if marks >= 90:
+    print("Grade A")
+elif marks >= 70:
+    print("Grade B")
+elif marks >= 50:
+    print("Grade C")
+else:
+    print("Try again")
+OUTPUT
+Grade B
+Combining conditions
+ attendance = 80
+fees_paid = True
+if attendance >= 75 and fees_paid:
+    print("You may sit the exam")
+OUTPUT
+You may sit the exam
+One-line if
+ n = 7
+kind = "even" if n % 2 == 0 else "odd"
+print(n, "is", kind)
+OUTPUT
+7 is odd
+match (Python 3.10+)
+ day = 6
+match day:
+    case 1 | 2 | 3 | 4 | 5:
+        print("Weekday")
+    case 6 | 7:
+        print("Weekend")
+    case _:
+        print("Invalid")
+OUTPUT
+Weekend
+Careful: = assigns a value, == compares values.
+Try it: Given a year, print whether it is a leap year.
+Python Programming: A Beginner's Guide
+11
+
+Loops
+for: go through a sequence
+ for i in range(1, 4):       # 1, 2, 3
+    print("i =", i)
+for lang in ["C", "Python", "Rust"]:
+    print(lang)
+OUTPUT
+i = 1
+i = 2
+i = 3
+C
+Python
+Rust
+range(5) gives 0 to 4. range(2, 10, 2) gives 2, 4, 6, 8 (start, stop, step).
+while: repeat while true
+ n = 3
+while n > 0:
+    print(f"{n}...")
+    n -= 1
+print("Go!")
+OUTPUT
+3...
+2...
+1...
+Go!
+break, continue and else
+ for n in range(1, 10):
+    if n % 2 == 0:
+        continue            # skip even numbers
+    if n > 7:
+        break               # stop the loop
+    print(n)
+OUTPUT
+1
+3
+5
+7
+enumerate and zip
+ names = ["Asha", "Ravi"]
+marks = [90, 75]
+for i, name in enumerate(names, start=1):
+    print(i, name)
+for name, m in zip(names, marks):
+    print(name, m)
+OUTPUT
+1 Asha
+2 Ravi
+Asha 90
+Ravi 75
+Try it: Print the multiplication table of 7 from 1 to 10.
+Python Programming: A Beginner's Guide
+12
+
+Functions
+A function is a named, reusable block of code. Define it with def.
+def greet(name):
+    print(f"Welcome, {name}!")
+def add(a, b):
+    return a + b
+greet("Meera")
+total = add(4, 9)
+print("sum =", total)
+OUTPUT
+Welcome, Meera!
+sum = 13
+Default and keyword arguments
+ def power(base, exp=2):
+    return base ** exp
+print(power(5))
+print(power(2, 10))
+print(power(exp=3, base=2))
+OUTPUT
+25
+1024
+8
+Returning several values
+ def min_max(values):
+    return min(values), max(values)
+low, high = min_max([4, 9, 2])
+print(low, high)
+OUTPUT
+2 9
+Docstrings
+A string right after the def line documents the function. help(func) displays it.
+def area(w, h):
+    """Return the area of a rectangle."""
+    return w * h
+print(area(3, 4))
+OUTPUT
+12
+A function without return gives back None.
+Try it: Write is_even(n) that returns True or False, then test it.
+Python Programming: A Beginner's Guide
+13
+
+Lists
+A list is an ordered, changeable collection written in square brackets.
+marks = [70, 95, 82]
+marks.append(60)
+marks.insert(0, 100)
+print(marks)
+print(len(marks), marks[1], marks[-1])
+marks.remove(95)
+last = marks.pop()
+print(marks, last)
+OUTPUT
+[100, 70, 95, 82, 60]
+5 70 60
+[100, 70, 82] 60
+Handy operations
+ v = [3, 1, 2]
+v.sort()
+print(v)
+print(sorted(v, reverse=True))
+print(sum(v), min(v), max(v))
+print(2 in v)
+v.extend([9, 8])
+print(v)
+OUTPUT
+[1, 2, 3]
+[3, 2, 1]
+6 1 3
+True
+[1, 2, 3, 9, 8]
+Copies
+Assigning a list does not copy it; both names point to the same list.
+a = [1, 2]
+b = a              # same list!
+c = a.copy()       # real copy
+b.append(3)
+print(a, c)
+OUTPUT
+[1, 2, 3] [1, 2]
+Average of a list
+ v = [60, 75, 90]
+print(sum(v) / len(v))
+OUTPUT
+75.0
+Try it: Store five temperatures in a list and print the highest and lowest.
+Python Programming: A Beginner's Guide
+14
+
+Tuples and Sets
+Tuples: fixed collections
+A tuple uses round brackets and cannot be changed after creation. Use it for data that should
+stay fixed, like coordinates.
+point = (3, 4)
+x, y = point            # unpacking
+print(x, y, point[0])
+# point[0] = 9          # error: tuples are immutable
+single = (5,)           # note the comma
+OUTPUT
+3 4 3
+Sets: unique items
+A set stores each value only once and has no order. It is great for removing duplicates and for
+membership tests.
+nums = {1, 2, 2, 3, 3, 3}
+print(nums)
+nums.add(10)
+print(3 in nums)
+print(list(set([5, 5, 6])))
+OUTPUT
+{1, 2, 3}
+True
+[5, 6]
+Set maths
+ a = {1, 2, 3}
+b = {3, 4}
+print(a | b)    # union
+print(a & b)    # intersection
+print(a - b)    # difference
+OUTPUT
+{1, 2, 3, 4}
+{3}
+{1, 2}
+Type
+Ordered
+Changeable
+Duplicates
+list
+Yes
+Yes
+Yes
+tuple
+Yes
+No
+Yes
+set
+No
+Yes
+No
+Try it: Remove the duplicates from [4, 7, 4, 1, 7] using a set.
+Python Programming: A Beginner's Guide
+15
+
+Dictionaries
+A dictionary stores key-value pairs, like a phone book.
+grades = {"Maths": 91, "Physics": 78}
+print(grades["Maths"])
+grades["Chemistry"] = 65      # add
+grades["Physics"] = 80        # update
+print(len(grades))
+print(grades.get("Biology", "not found"))
+del grades["Maths"]
+print(grades)
+OUTPUT
+91
+3
+not found
+{'Physics': 80, 'Chemistry': 65}
+Looping
+ d = {"a": 1, "b": 2}
+for key in d:
+    print(key)
+for key, value in d.items():
+    print(key, "->", value)
+print(list(d.keys()), list(d.values()))
+OUTPUT
+a
+b
+a -> 1
+b -> 2
+['a', 'b'] [1, 2]
+Counting words
+ text = "to be or not to be"
+count = {}
+for word in text.split():
+    count[word] = count.get(word, 0) + 1
+print(count)
+OUTPUT
+{'to': 2, 'be': 2, 'or': 1, 'not': 1}
+Nested data
+ student = {"name": "Kiran", "marks": [80, 90]}
+print(student["marks"][1])
+OUTPUT
+90
+Using a missing key with d[key] raises a KeyError; d.get(key) returns None instead.
+Try it: Build a contact book mapping names to phone numbers and look one up.
+Python Programming: A Beginner's Guide
+16
+
+Comprehensions and Slicing
+List comprehensions
+A comprehension builds a list in one readable line.
+squares = [n * n for n in range(1, 6)]
+print(squares)
+evens = [n for n in range(10) if n % 2 == 0]
+print(evens)
+words = ["hi", "python", "code"]
+print([w.upper() for w in words if len(w) > 2])
+OUTPUT
+[1, 4, 9, 16, 25]
+[0, 2, 4, 6, 8]
+['PYTHON', 'CODE']
+Dictionary comprehension
+ print({n: n ** 2 for n in range(1, 4)})
+OUTPUT
+{1: 1, 2: 4, 3: 9}
+Slicing: [start:stop:step]
+ v = [10, 20, 30, 40, 50]
+print(v[1:4])
+print(v[:2])
+print(v[2:])
+print(v[::2])
+print(v[::-1])       # reversed
+print("python"[::-1])
+OUTPUT
+[20, 30, 40]
+[10, 20]
+[30, 40, 50]
+[10, 30, 50]
+[50, 40, 30, 20, 10]
+nohtyp
+The stop index is not included. Negative numbers count from the end.
+Try it: From 1 to 20, make a list of the squares of only the even numbers.
+Python Programming: A Beginner's Guide
+17
+
+Working with Files
+Use with open(...) so the file is closed automatically, even if an error occurs.
+Writing
+ with open("notes.txt", "w") as f:
+    f.write("first line\n")
+    f.write("second line\n")
+Reading
+ with open("notes.txt") as f:
+    text = f.read()
+print(text)
+with open("notes.txt") as f:
+    for line in f:
+        print(line.strip().upper())
+OUTPUT
+first line
+second line
+FIRST LINE
+SECOND LINE
+Modes
+ Mode
+Meaning
+'r'
+Read (default); error if file is missing
+'w'
+Write; erases existing content
+'a'
+Append to the end
+'rb' / 'wb'
+Binary files such as images
+Handy extras
+ from pathlib import Path
+p = Path("notes.txt")
+print(p.exists())
+print(p.read_text().splitlines())
+OUTPUT
+True
+['first line', 'second line']
+The file is created in the folder where you run the program.
+Try it: Write three names to a file, then read them back and print them numbered.
+Python Programming: A Beginner's Guide
+18
+
+JSON and Dates
+JSON is the standard text format for exchanging data between programs and websites. Python's json module
+converts between JSON text and Python dictionaries and lists.
+import json
+student = {"name": "Asha", "marks": [90, 85], "active": True}
+text = json.dumps(student)          # Python -> JSON text
+print(text)
+data = json.loads(text)             # JSON text -> Python
+print(data["marks"][0])
+print(json.dumps(student, indent=2))
+OUTPUT
+{"name": "Asha", "marks": [90, 85], "active": true}
+90
+{
+  "name": "Asha",
+  "marks": [
+    90,
+    85
+  ],
+  "active": true
+}
+Saving JSON to a file
+ import json
+with open("student.json", "w") as f:
+    json.dump({"name": "Asha"}, f)
+with open("student.json") as f:
+    print(json.load(f))
+OUTPUT
+{'name': 'Asha'}
+Note: dumps/loads work with strings; dump/load work with files.
+Dates and times
+ from datetime import date, timedelta
+d = date(2026, 12, 11)
+print(d.year, d.month, d.day)
+print(d + timedelta(days=30))
+print(d.strftime("%d %B %Y"))
+print((date(2027, 1, 1) - d).days)
+OUTPUT
+2026 12 11
+2027-01-10
+11 December 2026
+21
+Try it: Save a list of three students as JSON, read it back and print each name.
+Python Programming: A Beginner's Guide
+19
+
+Handling Errors
+When something goes wrong, Python raises an exception. Catch it with try and except so your program
+does not crash.
+try:
+    n = int("abc")
+except ValueError:
+    print("That is not a number")
+OUTPUT
+That is not a number
+A fuller example
+ def divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        return None
+    else:
+        return result          # runs if no error
+    finally:
+        print("done")          # always runs
+print(divide(10, 2))
+print(divide(1, 0))
+OUTPUT
+done
+5.0
+done
+None
+Raising your own errors
+ def set_age(age):
+    if age < 0:
+        raise ValueError("age cannot be negative")
+    return age
+try:
+    set_age(-5)
+except ValueError as e:
+    print("Error:", e)
+OUTPUT
+Error: age cannot be negative
+Exception
+Typical cause
+ValueError
+Right type, wrong value: int('abc')
+TypeError
+Wrong type: '5' + 5
+KeyError
+Missing dictionary key
+IndexError
+List index out of range
+FileNotFoundError
+File does not exist
+Try it: Make the age program from the input page ask again until the user types a valid number.
+Python Programming: A Beginner's Guide
+20
+
+Modules and Packages
+A module is just a Python file. Use import to reuse code from the standard library or your own files.
+import math
+from random import randint
+from datetime import date
+print(math.sqrt(49))
+print(math.pi)
+print(1 <= randint(1, 6) <= 6)
+print(type(date.today()).__name__)
+OUTPUT
+7.0
+3.141592653589793
+True
+date
+Your own module
+Save this as maths_tools.py:
+# maths_tools.py
+def double(n):
+    return n * 2
+Then use it from another file in the same folder:
+# main.py
+import maths_tools
+print(maths_tools.double(21))
+Handy standard modules
+ Module
+Use
+math
+Maths functions
+random
+Random numbers and choices
+datetime
+Dates and times
+os / pathlib
+Files and folders
+json
+Read and write JSON data
+collections
+Counter, deque and more
+The main guard
+ def main():
+    print("running")
+if __name__ == "__main__":
+    main()
+OUTPUT
+running
+The guard makes code run only when the file is executed directly, not when imported.
+Try it: Create a module with two functions and import them in another file.
+Python Programming: A Beginner's Guide
+21
+
+pip and Virtual Environments
+pip installs third-party packages from https://pypi.org.
+pip install requests
+pip list
+pip uninstall requests
+Virtual environments
+A virtual environment gives each project its own private set of packages, so projects never
+conflict. Create one for every project.
+python -m venv .venv
+Activate it:
+System
+Command
+Windows
+.venv\Scripts\activate
+macOS / Linux
+source .venv/bin/activate
+Your terminal prompt now shows (.venv). Install packages as usual; they stay inside this
+project. Leave with deactivate.
+Saving dependencies
+ pip freeze > requirements.txt
+pip install -r requirements.txt
+The second command lets a friend rebuild the same setup.
+A first library
+ # after: pip install requests
+import requests
+r = requests.get("https://example.com")
+print(r.status_code)
+ Always activate your virtual environment before installing.
+ Never commit the .venv folder to Git.
+Try it: Create a virtual environment and install one package inside it.
+Python Programming: A Beginner's Guide
+22
+
+Classes and Objects
+A class is a blueprint; an object is one thing made from it. Classes bundle data (attributes)
+with behaviour (methods).
+class Student:
+    def __init__(self, name, roll):
+        self.name = name
+        self.roll = roll
+        self.marks = []
+    def add_mark(self, m):
+        self.marks.append(m)
+    def average(self):
+        return sum(self.marks) / len(self.marks)
+s = Student("Kiran", 17)
+s.add_mark(80)
+s.add_mark(90)
+print(s.name, s.average())
+OUTPUT
+Kiran 85.0
+Key ideas
+  __init__ runs automatically when you create an object (the constructor).
+ self refers to the object itself; it is always the first parameter of a method.
+ Each object keeps its own attributes: s.name, s.roll.
+Class attributes
+ class Circle:
+    PI = 3.14159              # shared by all circles
+    def __init__(self, r):
+        self.r = r
+    def area(self):
+        return Circle.PI * self.r ** 2
+print(round(Circle(2).area(), 2))
+OUTPUT
+12.57
+Try it: Create a Book class with title and pages, plus a method that describes it.
+Python Programming: A Beginner's Guide
+23
+
+Special Methods
+Methods with double underscores ('dunder' methods) let your objects work with Python's built-in features.
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+    def __add__(self, other):
+        return Point(self.x + other.x, self.y + other.y)
+    def __eq__(self, other):
+        return self.x == other.x and self.y == other.y
+a = Point(1, 2)
+b = Point(3, 4)
+print(a + b)
+print(a == Point(1, 2))
+OUTPUT
+(4, 6)
+True
+Common special methods
+ Method
+Called when you...
+__init__
+Create an object
+__str__
+Use print(obj) or str(obj)
+__repr__
+Inspect an object (debugging)
+__len__
+Call len(obj)
+__add__
+Write obj + other
+__eq__
+Write obj == other
+Dataclasses: less typing
+ from dataclasses import dataclass
+@dataclass
+class Book:
+    title: str
+    pages: int
+b = Book("Notes", 100)
+print(b)
+OUTPUT
+Book(title='Notes', pages=100)
+A dataclass writes __init__, __repr__ and __eq__ for you.
+Try it: Add a __len__ method to a Playlist class that returns the number of songs.
+Python Programming: A Beginner's Guide
+24
+
+Inheritance
+A class can inherit from another, reusing its code and adding or changing behaviour.
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+class Dog(Animal):
+    def speak(self):
+        return "Woof"
+class Cat(Animal):
+    def speak(self):
+        return "Meow"
+for pet in [Dog("Rex"), Cat("Tom"), Animal("Generic")]:
+    print(pet.name, pet.speak())
+OUTPUT
+Rex Woof
+Tom Meow
+Generic ...
+Using super()
+ class Person:
+    def __init__(self, name):
+        self.name = name
+class Teacher(Person):
+    def __init__(self, name, subject):
+        super().__init__(name)      # run the parent's setup
+        self.subject = subject
+t = Teacher("Dr. Rao", "Physics")
+print(t.name, t.subject)
+print(isinstance(t, Person))
+OUTPUT
+Dr. Rao Physics
+True
+ Overriding means a child class replaces a parent's method.
+ Polymorphism: the same call, pet.speak(), behaves differently per class.
+ Prefer simple designs; use inheritance only for a real 'is-a' relationship.
+Try it: Create a Shape parent class with area(), and Square and Circle children.
+Python Programming: A Beginner's Guide
+25
+
+Functions in More Depth
+*args and **kwargs
+ def total(*numbers):
+    return sum(numbers)
+def show(**info):
+    for k, v in info.items():
+        print(k, "=", v)
+print(total(1, 2, 3, 4))
+show(name="Asha", year=2)
+OUTPUT
+10
+name = Asha
+year = 2
+Lambda: tiny anonymous functions
+ double = lambda x: x * 2
+print(double(8))
+students = [("Ravi", 75), ("Asha", 90), ("Meera", 82)]
+students.sort(key=lambda s: s[1], reverse=True)
+print(students[0])
+OUTPUT
+16
+('Asha', 90)
+map, filter and friends
+ nums = [1, 2, 3, 4, 5, 6]
+print(list(map(lambda n: n * 10, nums)))
+print(list(filter(lambda n: n % 2 == 0, nums)))
+print(any(n > 5 for n in nums), all(n > 0 for n in nums))
+OUTPUT
+[10, 20, 30, 40, 50, 60]
+[2, 4, 6]
+True True
+Scope
+ x = "global"
+def f():
+    x = "local"        # a different variable
+    return x
+print(f(), x)
+OUTPUT
+local global
+Type hints such as def area(w: float) -> float document intent; tools like mypy check them, but Python
+itself does not enforce them.
+Try it: Sort a list of words by their length using key=len.
+Python Programming: A Beginner's Guide
+26
+
+Iterators and Generators
+Anything you can loop over with for is iterable. A generator produces values one at a time, saving
+memory.
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+for x in countdown(3):
+    print(x)
+OUTPUT
+3
+2
+1
+yield pauses the function and hands back a value; the function resumes where it left off on the next
+request.
+Generator expressions
+ total = sum(n * n for n in range(1, 1001))
+print(total)
+OUTPUT
+333833500
+Written with round brackets, nothing is stored; each square is computed only when needed.
+Useful tools
+ from collections import Counter
+c = Counter("mississippi")
+print(c.most_common(2))
+print(list(zip("ab", [1, 2])))
+print(sorted({"b": 2, "a": 1}))
+OUTPUT
+[('i', 4), ('s', 4)]
+[('a', 1), ('b', 2)]
+['a', 'b']
+Tool
+Purpose
+range()
+Lazy sequence of numbers
+enumerate()
+Adds an index while looping
+zip()
+Walks several lists together
+itertools
+Advanced loop building blocks
+Try it: Write a generator that yields the first n even numbers.
+Python Programming: A Beginner's Guide
+27
+
+Testing Your Code
+Tests check that your functions keep working as you change them. The popular tool is
+pytest (install with pip install pytest). Python also includes unittest.
+Save as test_grades.py:
+def grade(m):
+    return "A" if m >= 70 else "B"
+def is_even(n):
+    return n % 2 == 0
+def test_grade_boundary():
+    assert grade(70) == "A"
+    assert grade(69) == "B"
+def test_even():
+    assert is_even(4)
+    assert not is_even(7)
+Run it:
+pytest
+Testing for errors
+ import pytest
+def divide(a, b):
+    return a / b
+def test_zero():
+    with pytest.raises(ZeroDivisionError):
+        divide(1, 0)
+Good habits
+  File names start with test_ and test functions too.
+ Test normal cases, edge cases (0, empty list) and wrong input.
+ One idea per test, with a descriptive name.
+ Run tests after every change.
+Try it: Write a function max_of_three and at least three tests for it.
+Python Programming: A Beginner's Guide
+28
+
+Mini Project: Grade Tracker
+This program combines classes, lists, functions, loops, input and error handling. Save it as
+grades.py.
+class Record:
+    def __init__(self, subject, marks):
+        self.subject = subject
+        self.marks = marks
+def average(records):
+    if not records:
+        return None
+    return sum(r.marks for r in records) / len(records)
+def main():
+    records = []
+    while True:
+        cmd = input("Command (add, list, quit): ").strip()
+        if cmd == "add":
+            subject = input("Subject: ").strip()
+            try:
+                marks = int(input("Marks (0-100): "))
+            except ValueError:
+                print("Please type a number")
+                continue
+            if 0 <= marks <= 100:
+                records.append(Record(subject, marks))
+            else:
+                print("Marks must be 0-100")
+        elif cmd == "list":
+            for r in records:
+                print(f"{r.subject}: {r.marks}")
+            avg = average(records)
+            if avg is None:
+                print("No records yet")
+            else:
+                print(f"Average: {avg:.1f}")
+        elif cmd in ("quit", ""):
+            break
+        else:
+            print("Unknown command")
+if __name__ == "__main__":
+    main()
+Try it: Add a best command that shows the highest-scoring subject, and save records to
+a file.
+Python Programming: A Beginner's Guide
+29
+
+Common Errors and Next Steps
+Errors beginners often see
+ Message
+Usual fix
+IndentationError
+Use 4 spaces consistently inside blocks
+SyntaxError
+Check for a missing colon, bracket or quote
+NameError
+Variable used before it was created, or misspelt
+TypeError: can only concatenate
+Convert with str() or use an f-string
+IndexError
+List index is larger than len(list) - 1
+ModuleNotFoundError
+pip install the package; check the venv is active
+Read the last line of a traceback first; it names the error. The lines above show where it
+happened.
+Practice project ideas
+  A number guessing game using the random module.
+ A command-line calculator.
+ A to-do list that saves to a file.
+ A word-frequency counter for a text file.
+ A script that renames photos by date.
+Free learning resources
+ Resource
+Address
+Official Python tutorial
+docs.python.org/3/tutorial
+Automate the Boring Stuff
+automatetheboringstuff.com
+Python Standard Library
+docs.python.org/3/library
+Practice problems
+exercism.org/tracks/python
+A four-week study plan
+ Week
+Pages
+Goal
+1
+3 - 12
+Basics, input, strings, decisions, loops
+2
+13 - 19
+Functions, collections, comprehensions, files, JSON
+3
+20 - 25
+Errors, modules, pip, classes, inheritance
+4
+26 - 30
+Advanced functions, tests, projects
+Keep going! Write small programs often and read other people's code.
+Python Programming: A Beginner's Guide
+30

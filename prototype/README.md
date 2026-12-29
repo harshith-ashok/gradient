@@ -1,3 +1,23 @@
+## Offline demo of the current app
+
+`run.py` runs the real frontend and backend with no Docker, Postgres, Redis, ChromaDB or model server.
+Data lives in SQLite, starting from a snapshot (`sim/data/seed.db`). AI jobs replay content that was
+generated earlier, with waits close to the original ones. Needs uv and Node.
+
+```bash
+cd prototype
+uv run --project ../backend python run.py            # http://localhost:3000, same demo accounts
+uv run --project ../backend python run.py --reset    # back to the snapshot
+uv run --project ../backend python run.py --speed 10 # shorter AI waits
+```
+
+- To show course creation, paste `sim/data/syllabus-RS123.txt` with a new course code. Other syllabi fail.
+- Scanned pages cannot be read. On Windows, coding problems need the Docker sandbox.
+- To take a new snapshot, start Postgres, then from the repo root:
+  `PYTHONPATH=backend:prototype uv run --project backend python -m sim.snapshot`
+
+The sections below describe the older Vue prototype.
+
 # Gradient — Prototype
 
 A working front-end prototype of **Gradient**, an adaptive learning portal for university courses. Faculty upload a syllabus, students take a pre-test and receive a personalised study plan, and the plan reschedules itself when a quiz comes back below the pass mark. Management sees every student's progress and sets the pass mark.
